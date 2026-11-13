@@ -1,0 +1,50 @@
+.brand {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--space-3);
+  min-width: 0;
+  border-radius: var(--radius-md);
+}
+
+.brand__mark {
+  display: grid;
+  place-items: center;
+  flex-shrink: 0;
+  width: 2.5rem;
+  height: 2.5rem;
+  border-radius: var(--radius-md);
+  background: linear-gradient(135deg, var(--color-primary), var(--color-accent));
+  color: var(--color-primary-contrast);
+  font-size: 1.2rem;
+  box-shadow: var(--shadow-glow);
+  transition: transform var(--transition-base);
+}
+
+.brand:hover .brand__mark {
+  transform: translateY(-1px) rotate(-4deg);
+}
+
+.brand__text {
+  display: flex;
+  flex-direction: column;
+  min-width: 0;
+  line-height: 1.1;
+}
+
+.brand__name {
+  color: var(--color-text);
+  font-weight: 700;
+  letter-spacing: -0.02em;
+}
+
+.brand__tagline {
+  color: var(--color-text-subtle);
+  font-size: var(--fs-xs);
+  font-weight: 400;
+}
+
+@media (max-width: 45rem) {
+  .brand__tagline {
+    display: none;
+  }
+}

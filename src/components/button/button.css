@@ -1,0 +1,97 @@
+.button {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: var(--space-2);
+  min-height: 2.75rem;
+  padding: var(--space-2) var(--space-4);
+  border: 1px solid transparent;
+  border-radius: var(--radius-md);
+  font-size: var(--fs-sm);
+  font-weight: 600;
+  line-height: 1.2;
+  white-space: nowrap;
+  transition:
+    background-color var(--transition-fast),
+    border-color var(--transition-fast),
+    color var(--transition-fast),
+    transform var(--transition-fast),
+    box-shadow var(--transition-fast);
+}
+
+.button i {
+  font-size: 1.15em;
+  line-height: 1;
+}
+
+.button--full {
+  width: 100%;
+}
+
+.button--primary {
+  background: linear-gradient(135deg, var(--color-primary), var(--ember-500));
+  color: var(--color-primary-contrast);
+  box-shadow: var(--shadow-glow);
+}
+
+.button--primary:hover {
+  transform: translateY(-1px);
+  filter: brightness(1.08);
+}
+
+.button--primary:active {
+  transform: translateY(0);
+}
+
+.button--secondary {
+  border-color: var(--color-border);
+  background: var(--color-surface-raised);
+  color: var(--color-text);
+}
+
+.button--secondary:hover {
+  border-color: var(--color-border-strong);
+  background: var(--color-surface-hover);
+}
+
+.button--ghost {
+  border-color: transparent;
+  background: transparent;
+  color: var(--color-text-muted);
+}
+
+.button--ghost:hover {
+  background: var(--color-surface-soft);
+  color: var(--color-text);
+}
+
+.button--success {
+  background: var(--color-success-soft);
+  color: var(--color-success);
+}
+
+.button--success:hover {
+  background: color-mix(in srgb, var(--color-success) 22%, transparent);
+}
+
+.button--danger {
+  background: var(--color-danger-soft);
+  color: var(--color-danger);
+}
+
+.button--danger:hover {
+  background: color-mix(in srgb, var(--color-danger) 22%, transparent);
+}
+
+.button--icon {
+  width: 2.75rem;
+  min-height: 2.75rem;
+  padding: 0;
+  border-radius: var(--radius-full);
+}
+
+.button:disabled {
+  opacity: 0.5;
+  transform: none;
+  filter: none;
+}

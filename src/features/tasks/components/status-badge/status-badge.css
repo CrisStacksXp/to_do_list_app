@@ -1,0 +1,36 @@
+.status-badge {
+  --badge-color: var(--color-info);
+  --badge-soft: var(--color-info-soft);
+
+  display: inline-flex;
+  align-items: center;
+  gap: var(--space-1);
+  width: fit-content;
+  padding: 0.2rem var(--space-2);
+  border-radius: var(--radius-full);
+  background: var(--badge-soft);
+  color: var(--badge-color);
+  font-size: var(--fs-xs);
+  font-weight: 600;
+  line-height: 1.6;
+  white-space: nowrap;
+}
+
+.status-badge i {
+  font-size: 0.95em;
+}
+
+.status-badge--todo {
+  --badge-color: var(--color-info);
+  --badge-soft: var(--color-info-soft);
+}
+
+.status-badge--doing {
+  --badge-color: var(--color-warning);
+  --badge-soft: var(--color-warning-soft);
+}
+
+.status-badge--done {
+  --badge-color: var(--color-success);
+  --badge-soft: var(--color-success-soft);
+}

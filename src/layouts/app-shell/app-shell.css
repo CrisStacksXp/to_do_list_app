@@ -1,0 +1,122 @@
+.app-shell {
+  display: flex;
+  flex-direction: column;
+  min-height: 100dvh;
+}
+
+.app-header {
+  position: sticky;
+  top: 0;
+  z-index: 20;
+  border-bottom: 1px solid var(--color-border);
+  background: color-mix(in srgb, var(--color-bg) 82%, transparent);
+  backdrop-filter: blur(18px);
+}
+
+.app-header__inner {
+  display: flex;
+  align-items: center;
+  gap: var(--space-4);
+  width: 100%;
+  max-width: var(--content-max);
+  min-height: var(--header-height);
+  margin-inline: auto;
+  padding-inline: clamp(var(--space-4), 4vw, var(--space-8));
+}
+
+.app-nav {
+  margin-left: auto;
+}
+
+.app-nav__list {
+  display: flex;
+  gap: var(--space-1);
+}
+
+.app-nav__link {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--space-2);
+  min-height: 2.5rem;
+  padding: var(--space-2) var(--space-4);
+  border-radius: var(--radius-full);
+  color: var(--color-text-muted);
+  font-size: var(--fs-sm);
+  font-weight: 500;
+  transition:
+    background-color var(--transition-fast),
+    color var(--transition-fast);
+}
+
+.app-nav__link i {
+  font-size: 1.1rem;
+}
+
+.app-nav__link:hover {
+  background: var(--color-surface-soft);
+  color: var(--color-text);
+}
+
+.app-nav__link[aria-current='page'] {
+  background: var(--color-primary-soft);
+  color: var(--color-text);
+}
+
+.app-header__logout {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--space-2);
+  min-height: 2.5rem;
+  padding: var(--space-2) var(--space-3);
+  border-radius: var(--radius-full);
+  color: var(--color-text-subtle);
+  font-size: var(--fs-sm);
+  font-weight: 500;
+  transition:
+    background-color var(--transition-fast),
+    color var(--transition-fast);
+}
+
+.app-header__logout:hover {
+  background: var(--color-danger-soft);
+  color: var(--color-danger);
+}
+
+.app-header__logout i {
+  font-size: 1.15rem;
+}
+
+.app-main {
+  flex: 1;
+  width: 100%;
+  max-width: var(--content-max);
+  margin-inline: auto;
+  padding: clamp(var(--space-6), 4vw, var(--space-10)) clamp(var(--space-4), 4vw, var(--space-8))
+    var(--space-16);
+}
+
+.app-footer {
+  padding: var(--space-5) var(--space-4) var(--space-8);
+  color: var(--color-text-subtle);
+  font-size: var(--fs-xs);
+  text-align: center;
+}
+
+@media (max-width: 37.5rem) {
+  .app-header__inner {
+    gap: var(--space-2);
+    min-height: 4rem;
+  }
+
+  .app-header__logout-label {
+    display: none;
+  }
+
+  .app-nav__link {
+    padding-inline: var(--space-3);
+  }
+
+  .app-main {
+    padding-bottom: var(--space-12);
+  }
+}

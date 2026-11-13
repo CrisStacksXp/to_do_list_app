@@ -1,0 +1,119 @@
+:root {
+  color-scheme: dark;
+
+  /* --------------------------------------------------------------------------
+   * Paleta base — marrom café e laranja claro
+   * ------------------------------------------------------------------------ */
+  --ember-100: #fff1e2;
+  --ember-200: #ffd9b8;
+  --ember-300: #f7c496;
+  --ember-400: #eeae76;
+  --ember-500: #e39757;
+  --ember-600: #c96f38;
+  --ember-700: #a35327;
+
+  --sand-50: #fbf6ef;
+  --sand-100: #f2e8db;
+  --sand-200: #dfcfbc;
+  --sand-300: #c6b29d;
+  --sand-400: #a89179;
+  --sand-500: #86705b;
+  --sand-600: #675341;
+  --sand-700: #4d3c2f;
+  --sand-800: #352a21;
+  --sand-850: #261d17;
+  --sand-900: #1a1410;
+  --sand-950: #100c09;
+
+  /* --------------------------------------------------------------------------
+   * Superfícies e bordas
+   * ------------------------------------------------------------------------ */
+  --color-bg: var(--sand-950);
+  --color-bg-glow-primary: rgba(238, 174, 118, 0.16);
+  --color-bg-glow-accent: rgba(255, 217, 184, 0.09);
+  --color-surface: var(--sand-900);
+  --color-surface-soft: var(--sand-850);
+  --color-surface-raised: var(--sand-800);
+  --color-surface-hover: var(--sand-700);
+  --color-border: rgba(255, 217, 184, 0.14);
+  --color-border-strong: rgba(255, 217, 184, 0.26);
+
+  /* --------------------------------------------------------------------------
+   * Texto
+   * ------------------------------------------------------------------------ */
+  --color-text: var(--sand-50);
+  --color-text-muted: var(--sand-300);
+  --color-text-subtle: var(--sand-400);
+
+  /* --------------------------------------------------------------------------
+   * Marca e estados
+   * ------------------------------------------------------------------------ */
+  --color-primary: var(--ember-400);
+  --color-primary-strong: var(--ember-500);
+  --color-primary-soft: rgba(238, 174, 118, 0.16);
+  --color-primary-contrast: #2a1a10;
+  --color-accent: var(--ember-200);
+  --color-focus: var(--ember-200);
+
+
+  --color-info: #60a5fa;
+  --color-info-soft: rgba(96, 165, 250, 0.14);
+  --color-warning: #fbbf24;
+  --color-warning-soft: rgba(251, 191, 36, 0.14);
+  --color-success: #34d399;
+  --color-success-soft: rgba(52, 211, 153, 0.14);
+  --color-danger: #fb7185;
+  --color-danger-soft: rgba(251, 113, 133, 0.14);
+
+  /* --------------------------------------------------------------------------
+   * Tipografia
+   * ------------------------------------------------------------------------ */
+  --font-sans: 'Sora', ui-sans-serif, system-ui, -apple-system, 'Segoe UI', sans-serif;
+
+  --fs-xs: clamp(0.72rem, 0.7rem + 0.1vw, 0.78rem);
+  --fs-sm: clamp(0.82rem, 0.8rem + 0.15vw, 0.92rem);
+  --fs-md: clamp(0.95rem, 0.9rem + 0.2vw, 1.05rem);
+  --fs-lg: clamp(1.1rem, 1rem + 0.5vw, 1.35rem);
+  --fs-xl: clamp(1.35rem, 1.15rem + 1vw, 1.85rem);
+  --fs-2xl: clamp(1.8rem, 1.4rem + 2vw, 2.8rem);
+  --fs-3xl: clamp(2.4rem, 1.8rem + 3.2vw, 4rem);
+
+  --lh-tight: 1.15;
+  --lh-base: 1.6;
+
+  /* --------------------------------------------------------------------------
+   * Espaçamento, raios e sombras
+   * ------------------------------------------------------------------------ */
+  --space-1: 0.25rem;
+  --space-2: 0.5rem;
+  --space-3: 0.75rem;
+  --space-4: 1rem;
+  --space-5: 1.25rem;
+  --space-6: 1.5rem;
+  --space-8: 2rem;
+  --space-10: 2.5rem;
+  --space-12: 3rem;
+  --space-16: 4rem;
+
+  --radius-sm: 0.5rem;
+  --radius-md: 0.75rem;
+  --radius-lg: 1rem;
+  --radius-xl: 1.5rem;
+  --radius-2xl: 2rem;
+  --radius-full: 999px;
+
+  --shadow-sm: 0 1px 2px rgba(0, 0, 0, 0.25);
+  --shadow-md: 0 12px 30px -12px rgba(0, 0, 0, 0.45);
+  --shadow-lg: 0 24px 60px -24px rgba(0, 0, 0, 0.55);
+  --shadow-glow: 0 18px 40px -18px rgba(238, 174, 118, 0.48);
+
+  /* --------------------------------------------------------------------------
+   * Movimento e layout
+   * ------------------------------------------------------------------------ */
+  --transition-fast: 150ms ease;
+  --transition-base: 220ms ease;
+
+  --content-max: 74rem;
+  --auth-max: 76rem;
+  --header-height: 4.5rem;
+}
