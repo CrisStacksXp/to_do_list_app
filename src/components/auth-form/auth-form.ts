@@ -80,18 +80,58 @@ export class AuthFormComponent {
 
   mount(
     root: HTMLElement,
-    onSubmit: (values: AuthFormValues) => string | null,
+    onSubmit: (values: AuthFormValues) => string | null | Promise<string | null>,
   ): Cleanup | void {
     const form = root.querySelector<HTMLFormElement>(`#${this.options.formId}`);
 
     if (!form) return;
 
     const errorBox = form.querySelector<HTMLElement>('[data-auth-error]');
+    const submitButton = form.querySelector<HTMLButtonElement>('button[type="submit"]');
+    const submitLabel = submitButton?.querySelector<HTMLElement>('.button__label');
+    const originalLabel = submitLabel?.textContent ?? this.options.submitLabel;
 
-    const handleSubmit = (event: SubmitEvent): void => {
+    let isSubmitting = false;
+
+    const setSubmitting = (submitting: boolean): void => {
+      isSubmitting = submitting;
+
+      if (!submitButton) return;
+
+      submitButton.disabled = submitting;
+      submitButton.setAttribute('aria-busy', String(submitting));
+
+      if (submitLabel) {
+        submitLabel.textContent = submitting ? 'Aguarde...' : originalLabel;
+      }
+    };
+
+    const showError = (message: string): void => {
+      if (errorBox) {
+        errorBox.textContent = message;
+        errorBox.hidden = false;
+      }
+
+      form
+        .querySelectorAll<HTMLInputElement>('input[type="password"]')
+        .forEach((input) => input.setAttribute('aria-invalid', 'true'));
+    };
+
+    const clearError = (): void => {
+      if (errorBox) {
+        errorBox.hidden = true;
+        errorBox.textContent = '';
+      }
+
+      form
+        .querySelectorAll('[aria-invalid="true"]')
+        .forEach((input) => input.removeAttribute('aria-invalid'));
+    };
+
+    const handleSubmit = async (event: SubmitEvent): Promise<void> => {
       event.preventDefault();
 
-      if (!form.reportValidity()) return;
+      if (isSubmitting || !form.reportValidity()) return;
 
       const values: AuthFormValues = {};
 
@@ -101,29 +141,22 @@ export class AuthFormComponent {
         }
       });
 
-      const error = onSubmit(values);
+      clearError();
+      setSubmitting(true);
 
-      if (error) {
-        if (errorBox) {
-          errorBox.textContent = error;
-          errorBox.hidden = false;
+      try {
+        const error = await onSubmit(values);
+
+        if (error) {
+          showError(error);
         }
-
-        form
-          .querySelectorAll<HTMLInputElement>('input[type="password"]')
-          .forEach((input) => input.setAttribute('aria-invalid', 'true'));
-
-        return;
+      } catch (error) {
+        const message =
+          error instanceof Error ? error.message : 'Não foi possível concluir a solicitação.';
+        showError(message);
+      } finally {
+        setSubmitting(false);
       }
-
-      if (errorBox) {
-        errorBox.hidden = true;
-        errorBox.textContent = '';
-      }
-
-      form
-        .querySelectorAll('[aria-invalid="true"]')
-        .forEach((input) => input.removeAttribute('aria-invalid'));
     };
 
     form.addEventListener('submit', handleSubmit);

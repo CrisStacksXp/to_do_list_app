@@ -29,10 +29,19 @@ export interface LayoutView {
   mount?(root: HTMLElement, context: RouteContext): Cleanup | void;
 }
 
+export type RouteGuard = 'public' | 'guest' | 'protected';
+
 interface RouteBase {
   path: string;
   title?: string;
   layout?: LayoutView;
+  /**
+   * Controle de acesso declarativo:
+   * - `protected`: exige usuário autenticado.
+   * - `guest`: apenas para quem não está autenticado.
+   * - `public`: acessível por qualquer pessoa.
+   */
+  guard?: RouteGuard;
 }
 
 export interface ViewRoute extends RouteBase {

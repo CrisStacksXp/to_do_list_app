@@ -1,5 +1,6 @@
 import { AuthFormComponent } from '../../components/auth-form/auth-form';
 import type { Cleanup, PageView } from '../../router/router.types';
+import { AuthService } from '../../services/firebase.services';
 
 export class RegisterPage implements PageView {
   private readonly form: AuthFormComponent;
@@ -72,13 +73,25 @@ export class RegisterPage implements PageView {
   }
 
   mount(root: HTMLElement): Cleanup | void {
-    return this.form.mount(root, (values) => {
-      if (values.password !== values.confirmPassword) {
+    return this.form.mount(root, async (values) => {
+      const name = values.name ?? '';
+      const email = values.email ?? '';
+      const password = values.password ?? '';
+      const confirmPassword = values.confirmPassword ?? '';
+
+      if (password !== confirmPassword) {
         return 'As senhas não coincidem. Revise os dois campos.';
       }
 
-      this.navigate('/tasks');
-      return null;
+      try {
+        await AuthService.register(name, email, password);
+        this.navigate('/tasks');
+        return null;
+      } catch (error) {
+        return error instanceof Error
+          ? error.message
+          : 'Não foi possível criar a conta. Tente novamente.';
+      }
     });
   }
 }

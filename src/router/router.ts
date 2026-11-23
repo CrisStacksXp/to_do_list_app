@@ -1,4 +1,5 @@
 import { NotFoundPage } from '../pages/not-found/not-found.page';
+import { getCurrentUser } from '../services/firebase.services';
 import { isRedirectRoute } from './router.types';
 import type {
   Cleanup,
@@ -129,6 +130,14 @@ export class Router {
     this.render();
   }
 
+  /**
+   * Reavalia a rota atual. Útil quando o estado de autenticação muda
+   * sem uma navegação explícita (login, logout, expiração de sessão).
+   */
+  refresh(): void {
+    this.render();
+  }
+
   destroy(): void {
     this.dispose();
     document.removeEventListener('click', this.handleClick);
@@ -172,6 +181,18 @@ export class Router {
     }
 
     const viewRoute: ViewRoute | null = match ? (match.route as ViewRoute) : null;
+    const guard = viewRoute?.guard ?? 'public';
+    const user = getCurrentUser();
+
+    if (guard === 'protected' && !user) {
+      this.replace('/login');
+      return;
+    }
+
+    if (guard === 'guest' && user) {
+      this.replace('/tasks');
+      return;
+    }
 
     const context: RouteContext = {
       path,

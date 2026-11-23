@@ -22,18 +22,21 @@ export const routes: readonly RouteDefinition[] = [
     path: '/login',
     title: 'Entrar',
     layout: authShell,
+    guard: 'guest',
     render: ({ navigate }) => new LoginPage(navigate),
   },
   {
     path: '/register',
     title: 'Criar conta',
     layout: authShell,
+    guard: 'guest',
     render: ({ navigate }) => new RegisterPage(navigate),
   },
   {
     path: '/tasks',
     title: 'Minhas tarefas',
     layout: appShell,
+    guard: 'protected',
     render: () => new TasksPage(),
   },
   {
