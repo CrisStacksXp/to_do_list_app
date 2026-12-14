@@ -1,5 +1,5 @@
 import { NotFoundPage } from '../pages/not-found/not-found.page';
-import { getCurrentUser } from '../services/firebase.services';
+import { getCurrentUser } from '../services/auth.services';
 import { isRedirectRoute } from './router.types';
 import type {
   Cleanup,

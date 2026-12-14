@@ -1,6 +1,7 @@
 import { AuthFormComponent } from '../../components/auth-form/auth-form';
 import type { Cleanup, PageView } from '../../router/router.types';
-import { AuthService } from '../../services/firebase.services';
+import { getApiErrorMessage } from '../../services/api';
+import { AuthService } from '../../services/auth.services';
 
 export class RegisterPage implements PageView {
   private readonly form: AuthFormComponent;
@@ -88,9 +89,7 @@ export class RegisterPage implements PageView {
         this.navigate('/tasks');
         return null;
       } catch (error) {
-        return error instanceof Error
-          ? error.message
-          : 'Não foi possível criar a conta. Tente novamente.';
+        return getApiErrorMessage(error, 'Não foi possível criar a conta. Tente novamente.');
       }
     });
   }

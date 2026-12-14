@@ -3,7 +3,7 @@ import './styles/base.css';
 import { APP_CONFIG } from './app.config';
 import { Router } from './router/router';
 import { routes } from './router/routes';
-import { authReady, observeAuth } from './services/firebase.services';
+import { authReady, observeAuth } from './services/auth.services';
 
 const root = document.querySelector<HTMLDivElement>('#app');
 

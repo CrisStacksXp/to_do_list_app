@@ -5,12 +5,13 @@ import type { StatTone } from '../../components/stat-card/stat-card';
 import { showToast } from '../../components/toast/toast';
 import { TaskFormComponent } from '../../features/tasks/components/task-form/task-form';
 import { TaskItemComponent } from '../../features/tasks/components/task-item/task-item';
-import { createInitialTasks } from '../../features/tasks/task.fixtures';
 import { TASK_STATUS_META } from '../../features/tasks/task.metadata';
-import type { NewTaskInput, Task, TaskStatus } from '../../features/tasks/task.types';
+import type { Task, TaskStatus } from '../../features/tasks/task.types';
 import type { Cleanup, PageView } from '../../router/router.types';
+import { getApiErrorMessage } from '../../services/api';
+import { TasksService } from '../../services/tasks.services';
 import { formatLongDate } from '../../utils/date';
-import { createId } from '../../utils/id';
+import { escapeHtml } from '../../utils/html';
 
 interface StatDefinition {
   label: string;
@@ -26,16 +27,14 @@ const STATUS_TONES: Readonly<Record<TaskStatus, StatTone>> = {
 };
 
 /**
- * Página principal da lista de tarefas. Concentra o estado da tela e
- * delega a renderização de cada parte para componentes reutilizáveis.
+ * Página principal da lista de tarefas. O estado vem do BFF; a página apenas
+ * coordena renderização, chamadas e mensagens para o usuário.
  */
 export class TasksPage implements PageView {
   private readonly taskForm = new TaskFormComponent();
-  private tasks: Task[];
-
-  constructor(tasks: Task[] = createInitialTasks()) {
-    this.tasks = tasks;
-  }
+  private tasks: Task[] = [];
+  private isLoading = true;
+  private loadError: string | null = null;
 
   render(): string {
     return /* html */ `
@@ -81,18 +80,22 @@ export class TasksPage implements PageView {
   mount(root: HTMLElement): Cleanup {
     const listContainer = root.querySelector<HTMLElement>('[data-task-list]');
 
-    const formCleanup = this.taskForm.mount(root, (input) => {
-      this.addTask(input);
-      this.refresh(root);
-      this.announce(root, 'Tarefa adicionada.');
-      showToast('Tarefa adicionada.', 'success');
+    const formCleanup = this.taskForm.mount(root, async (input) => {
+      try {
+        const task = await TasksService.create(input);
+        this.tasks = [task, ...this.tasks];
+        this.isLoading = false;
+        this.loadError = null;
+        this.refresh(root);
+        this.announce(root, 'Tarefa adicionada.');
+        showToast('Tarefa adicionada.', 'success');
+        return null;
+      } catch (error) {
+        return getApiErrorMessage(error, 'Não foi possível adicionar a tarefa.');
+      }
     });
 
-    if (!listContainer) {
-      return () => formCleanup?.();
-    }
-
-    const handleListClick = (event: MouseEvent): void => {
+    const handleListClick = async (event: MouseEvent): Promise<void> => {
       const target = event.target;
 
       if (!(target instanceof Element)) return;
@@ -102,77 +105,81 @@ export class TasksPage implements PageView {
       const taskId = item?.dataset.taskId;
       const action = button?.dataset.taskAction;
 
-      if (!taskId || !action) return;
+      if (!button || !taskId || !action) return;
 
-      const message =
-        action === 'remove' ? this.removeTask(taskId) : this.advanceTask(taskId);
+      button.disabled = true;
 
-      if (!message) return;
+      try {
+        let message: string;
+        let tone: 'success' | 'danger';
 
-      this.refresh(root);
-      this.announce(root, message);
-      showToast(message, action === 'remove' ? 'danger' : 'success');
+        if (action === 'remove') {
+          await TasksService.remove(taskId);
+          this.tasks = this.tasks.filter((task) => task.id !== taskId);
+          message = 'Tarefa removida.';
+          tone = 'danger';
+        } else {
+          const task = this.tasks.find((entry) => entry.id === taskId);
 
-      if (action === 'remove') {
-        root.querySelector<HTMLInputElement>('#task-title')?.focus();
-        return;
+          if (!task) return;
+
+          const nextStatus = TASK_STATUS_META[task.status].nextStatus;
+          const updated = await TasksService.setStatus(taskId, nextStatus);
+
+          this.tasks = this.tasks.map((entry) => (entry.id === taskId ? updated : entry));
+          message =
+            nextStatus === 'done'
+              ? 'Tarefa concluída.'
+              : nextStatus === 'doing'
+                ? 'Tarefa iniciada.'
+                : 'Tarefa reaberta.';
+          tone = 'success';
+        }
+
+        this.refresh(root);
+        this.announce(root, message);
+        showToast(message, tone);
+
+        if (action === 'remove') {
+          root.querySelector<HTMLInputElement>('#task-title')?.focus();
+          return;
+        }
+
+        listContainer
+          ?.querySelector<HTMLButtonElement>(
+            `[data-task-id="${CSS.escape(taskId)}"] [data-task-action="advance"]`,
+          )
+          ?.focus();
+      } catch (error) {
+        showToast(getApiErrorMessage(error, 'Não foi possível atualizar a tarefa.'), 'danger');
+      } finally {
+        button.disabled = false;
       }
-
-      listContainer
-        .querySelector<HTMLButtonElement>(
-          `[data-task-id="${CSS.escape(taskId)}"] [data-task-action="advance"]`,
-        )
-        ?.focus();
     };
 
-    listContainer.addEventListener('click', handleListClick);
+    listContainer?.addEventListener('click', handleListClick);
+    void this.load(root);
 
     return () => {
       formCleanup?.();
-      listContainer.removeEventListener('click', handleListClick);
+      listContainer?.removeEventListener('click', handleListClick);
     };
   }
 
-  private addTask({ title, description }: NewTaskInput): void {
-    this.tasks = [
-      {
-        id: createId(),
-        title,
-        description,
-        status: 'todo',
-      },
-      ...this.tasks,
-    ];
-  }
+  private async load(root: HTMLElement): Promise<void> {
+    try {
+      this.tasks = await TasksService.list();
+      this.loadError = null;
+    } catch (error) {
+      this.loadError = getApiErrorMessage(error, 'Não foi possível carregar as tarefas.');
+    } finally {
+      this.isLoading = false;
+      this.refresh(root);
+    }
 
-  private advanceTask(taskId: string): string | null {
-    let message: string | null = null;
-
-    this.tasks = this.tasks.map((task) => {
-      if (task.id !== taskId) return task;
-
-      const nextStatus = TASK_STATUS_META[task.status].nextStatus;
-      message =
-        nextStatus === 'done'
-          ? 'Tarefa concluída.'
-          : nextStatus === 'doing'
-            ? 'Tarefa iniciada.'
-            : 'Tarefa reaberta.';
-
-      return { ...task, status: nextStatus };
-    });
-
-    return message;
-  }
-
-  private removeTask(taskId: string): string | null {
-    const taskExists = this.tasks.some((task) => task.id === taskId);
-
-    if (!taskExists) return null;
-
-    this.tasks = this.tasks.filter((task) => task.id !== taskId);
-
-    return 'Tarefa removida.';
+    if (this.loadError) {
+      showToast(this.loadError, 'danger');
+    }
   }
 
   private refresh(root: HTMLElement): void {
@@ -235,6 +242,26 @@ export class TasksPage implements PageView {
   }
 
   private renderTaskList(): string {
+    if (this.loadError) {
+      return /* html */ `
+        <div class="task-empty">
+          <span class="task-empty__icon" aria-hidden="true">
+            <i class="ph ph-warning-circle"></i>
+          </span>
+          <h3 class="task-empty__title">Não foi possível carregar</h3>
+          <p class="task-empty__description">${escapeHtml(this.loadError)}</p>
+        </div>
+      `;
+    }
+
+    if (this.isLoading) {
+      return /* html */ `
+        <div class="task-empty">
+          <p class="task-empty__description">Carregando tarefas...</p>
+        </div>
+      `;
+    }
+
     if (this.tasks.length === 0) {
       return /* html */ `
         <div class="task-empty">
@@ -269,6 +296,9 @@ export class TasksPage implements PageView {
   }
 
   private countLabel(): string {
+    if (this.isLoading) return 'Carregando tarefas...';
+    if (this.loadError) return 'Tarefas indisponíveis';
+
     const total = this.tasks.length;
 
     if (total === 0) return 'Nenhuma tarefa cadastrada';

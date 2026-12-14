@@ -3,7 +3,7 @@ import './app-shell.css';
 import { APP_CONFIG } from '../../app.config';
 import { BrandComponent } from '../../components/brand/brand';
 import type { Cleanup, LayoutView, RouteContext } from '../../router/router.types';
-import { AuthService, getCurrentUser } from '../../services/firebase.services';
+import { AuthService, getCurrentUser } from '../../services/auth.services';
 import { escapeHtml } from '../../utils/html';
 
 /**
@@ -14,7 +14,7 @@ export class AppShell implements LayoutView {
     const isTasksRoute = context.path.startsWith('/tasks');
     const currentPage = isTasksRoute ? ' aria-current="page"' : '';
     const user = getCurrentUser();
-    const displayName = user?.displayName?.trim() || user?.email || 'Conta';
+    const displayName = user?.name?.trim() || user?.email || 'Conta';
 
     return /* html */ `
       <a class="skip-link" href="#conteudo">Pular para o conteúdo</a>
